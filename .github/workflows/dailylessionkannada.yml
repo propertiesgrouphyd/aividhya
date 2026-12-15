@@ -84,11 +84,11 @@ jobs:
 
       - name: Validate Groq API configuration
         env:
-          GROQ_API_KEY_1: ${{ secrets.GROQ_API_KEY_1 || secrets.GROQ_API_KEY }}
+          GROQ_API_KEY_1: ${{ secrets.GROQ_API_KEY_2 || secrets.GROQ_API_KEY }}
           GROQ_MODEL: openai/gpt-oss-120b
         run: |
           node --input-type=module <<'NODE'
-          const key = process.env.GROQ_API_KEY_1;
+          const key = process.env.GROQ_API_KEY_2;
 
           if (!key) {
             throw new Error(
@@ -108,8 +108,8 @@ jobs:
 
       - name: Generate exactly one next Kannada lesson
         env:
-          GROQ_API_KEY_1: ${{ secrets.GROQ_API_KEY_1 || secrets.GROQ_API_KEY }}
-          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY_1 || secrets.GROQ_API_KEY }}
+          GROQ_API_KEY_1: ${{ secrets.GROQ_API_KEY_2 || secrets.GROQ_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY_2 || secrets.GROQ_API_KEY }}
           GROQ_MODEL: openai/gpt-oss-120b
         run: node kannada/generator/generate-day.js
 
