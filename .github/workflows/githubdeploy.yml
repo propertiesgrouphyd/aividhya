@@ -1,5 +1,5 @@
 
-name: VIDHWAAN AIVidhya — Telugu and Tamil Deployment
+name: VIDHWAAN AIVidhya — Telugu, Tamil and Kannada Deployment
 
 on:
   workflow_dispatch:
@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   deploy:
-    name: Build and Deploy Both Applications
+    name: Build and Deploy All Three Applications
     runs-on: ubuntu-latest
 
     environment:
@@ -34,7 +34,6 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-
       # ======================================================
       # NODE
       # ======================================================
@@ -43,7 +42,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 24
-
 
       # ======================================================
       # INSTALL BUILD TOOLS
@@ -58,12 +56,11 @@ jobs:
           npm install -g clean-css-cli
           npm install -g html-minifier-terser
 
-
       # ======================================================
       # VALIDATE SOURCE FILES
       # ======================================================
 
-      - name: Validate Telugu and Tamil Applications
+      - name: Validate Telugu, Tamil and Kannada Applications
         env:
           AIVIDHYA_DATA_KEY: ${{ secrets.AIVIDHYA_DATA_KEY }}
         run: |
@@ -82,7 +79,7 @@ jobs:
             exit 1
           fi
 
-          if ! node --input-type=module <<'NODE'
+          node --input-type=module <<'NODE'
           const key = process.env.AIVIDHYA_DATA_KEY;
 
           if (!/^[A-Za-z0-9+/]+={0,2}$/.test(key)) {
@@ -97,12 +94,9 @@ jobs:
 
           console.log("Encryption key: VALID");
           NODE
-          then
-            exit 1
-          fi
 
           # --------------------------------------------
-          # ROOT APPLICATION
+          # ROOT TELUGU APPLICATION
           # --------------------------------------------
 
           ROOT_REQUIRED=(
@@ -131,39 +125,45 @@ jobs:
           node --check scripts/protect-data.js
 
           # --------------------------------------------
-          # TAMIL APPLICATION
+          # TAMIL AND KANNADA APPLICATIONS
           # --------------------------------------------
 
-          TAMIL_REQUIRED=(
-            "tamil/index.html"
-            "tamil/main.css"
-            "tamil/app.js"
-            "tamil/sw.js"
-            "tamil/manifest.json"
-            "tamil/app-config.json"
-            "tamil/syllabus.json"
-            "tamil/generator/generate-day.js"
-            "tamil/generator/prompt.js"
-            "tamil/generator/groq.js"
-            "tamil/generator/validate-day.js"
-          )
+          for language in tamil kannada; do
 
-          for file in "${TAMIL_REQUIRED[@]}"; do
-            if [ ! -f "$file" ]; then
-              echo "ERROR: Missing Tamil source: $file"
-              exit 1
-            fi
+            REQUIRED_FILES=(
+              "$language/index.html"
+              "$language/main.css"
+              "$language/app.js"
+              "$language/sw.js"
+              "$language/manifest.json"
+              "$language/app-config.json"
+              "$language/syllabus.json"
+              "$language/generator/generate-day.js"
+              "$language/generator/prompt.js"
+              "$language/generator/groq.js"
+              "$language/generator/validate-day.js"
+            )
+
+            for file in "${REQUIRED_FILES[@]}"; do
+              if [ ! -f "$file" ]; then
+                echo "ERROR: Missing $language source: $file"
+                exit 1
+              fi
+            done
+
+            node --check "$language/app.js"
+            node --check "$language/sw.js"
+            node --check "$language/generator/generate-day.js"
+            node --check "$language/generator/prompt.js"
+            node --check "$language/generator/groq.js"
+            node --check "$language/generator/validate-day.js"
+
+            echo "$language source files validated."
+
           done
 
-          node --check tamil/app.js
-          node --check tamil/sw.js
-          node --check tamil/generator/generate-day.js
-          node --check tamil/generator/prompt.js
-          node --check tamil/generator/groq.js
-          node --check tamil/generator/validate-day.js
-
           # --------------------------------------------
-          # VALIDATE ROOT LESSONS
+          # VALIDATE ROOT TELUGU LESSONS
           # --------------------------------------------
 
           node --input-type=module <<'NODE'
@@ -205,110 +205,126 @@ jobs:
           NODE
 
           # --------------------------------------------
-          # VALIDATE TAMIL CONFIGURATION AND SYLLABUS
+          # VALIDATE TAMIL AND KANNADA CONFIGURATIONS
           # --------------------------------------------
 
           node --input-type=module <<'NODE'
           import fs from "node:fs";
 
-          const config = JSON.parse(
-            fs.readFileSync("tamil/app-config.json", "utf8")
-          );
-
-          const syllabus = JSON.parse(
-            fs.readFileSync("tamil/syllabus.json", "utf8")
-          );
-
-          const days = Array.isArray(syllabus)
-            ? syllabus
-            : syllabus?.days;
-
-          if (!Array.isArray(days)) {
-            throw new Error(
-              "Tamil syllabus must contain a days array."
+          for (const language of ["tamil", "kannada"]) {
+            const config = JSON.parse(
+              fs.readFileSync(`${language}/app-config.json`, "utf8")
             );
-          }
 
-          if (
-            !Number.isInteger(Number(config.totalDays)) ||
-            Number(config.totalDays) !== days.length
-          ) {
-            throw new Error(
-              `Tamil syllabus has ${days.length} days but config requires ${config.totalDays}.`
+            const syllabus = JSON.parse(
+              fs.readFileSync(`${language}/syllabus.json`, "utf8")
             );
-          }
 
-          if (!/^\d{4}-\d{2}-\d{2}$/.test(config.courseStartDate || "")) {
-            throw new Error("Invalid Tamil courseStartDate.");
-          }
+            const days = Array.isArray(syllabus)
+              ? syllabus
+              : syllabus?.days;
 
-          if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(config.publishTime || "")) {
-            throw new Error("Invalid Tamil publishTime.");
-          }
-
-          if (config.timezone !== "Asia/Kolkata") {
-            throw new Error("Tamil timezone must be Asia/Kolkata.");
-          }
-
-          for (let i = 0; i < days.length; i++) {
-            if (Number(days[i].day) !== i + 1) {
+            if (!Array.isArray(days)) {
               throw new Error(
-                `Tamil syllabus sequence error at position ${i + 1}.`
+                `${language} syllabus must contain a days array.`
               );
             }
-          }
 
-          console.log(`Tamil syllabus validated: ${days.length} days`);
+            if (
+              !Number.isInteger(Number(config.totalDays)) ||
+              Number(config.totalDays) !== days.length
+            ) {
+              throw new Error(
+                `${language} syllabus has ${days.length} days but config requires ${config.totalDays}.`
+              );
+            }
+
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(config.courseStartDate || "")) {
+              throw new Error(`Invalid ${language} courseStartDate.`);
+            }
+
+            if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(config.publishTime || "")) {
+              throw new Error(`Invalid ${language} publishTime.`);
+            }
+
+            if (config.timezone !== "Asia/Kolkata") {
+              throw new Error(`${language} timezone must be Asia/Kolkata.`);
+            }
+
+            for (let i = 0; i < days.length; i++) {
+              if (Number(days[i].day) !== i + 1) {
+                throw new Error(
+                  `${language} syllabus sequence error at position ${i + 1}.`
+                );
+              }
+            }
+
+            console.log(
+              `${language} syllabus validated: ${days.length} days`
+            );
+          }
           NODE
 
           # --------------------------------------------
-          # VALIDATE TAMIL LESSONS
+          # VALIDATE TAMIL AND KANNADA LESSONS
           # --------------------------------------------
 
-          mkdir -p tamil/data
+          mkdir -p tamil/data kannada/data
 
           node --input-type=module <<'NODE'
           import fs from "node:fs";
 
-          const directory = "tamil/data";
+          for (const language of ["tamil", "kannada"]) {
+            const directory = `${language}/data`;
 
-          const files = fs.readdirSync(directory)
-            .filter(file => /^day-\d{3}\.json$/.test(file))
-            .sort();
+            const files = fs.readdirSync(directory)
+              .filter(file => /^day-\d{3}\.json$/.test(file))
+              .sort();
 
-          if (files.length > 365) {
-            throw new Error("More than 365 Tamil lessons found.");
-          }
-
-          for (let i = 0; i < files.length; i++) {
-            const expected = i + 1;
-            const match = files[i].match(/^day-(\d{3})\.json$/);
-            const day = Number(match[1]);
-
-            if (day !== expected) {
+            if (files.length > 365) {
               throw new Error(
-                `Tamil lesson sequence broken: expected ${expected}, found ${day}.`
+                `More than 365 ${language} lessons found.`
               );
             }
 
-            const content = JSON.parse(
-              fs.readFileSync(`${directory}/${files[i]}`, "utf8")
+            for (let i = 0; i < files.length; i++) {
+              const expected = i + 1;
+              const match = files[i].match(/^day-(\d{3})\.json$/);
+              const day = Number(match[1]);
+
+              if (day !== expected) {
+                throw new Error(
+                  `${language} lesson sequence broken: expected ${expected}, found ${day}.`
+                );
+              }
+
+              const content = JSON.parse(
+                fs.readFileSync(`${directory}/${files[i]}`, "utf8")
+              );
+
+              if (Number(content.day) !== day) {
+                throw new Error(
+                  `${language}/${files[i]} has an incorrect day value.`
+                );
+              }
+
+              if (!content.courseDate || !content.publishAt) {
+                throw new Error(
+                  `${language}/${files[i]} is missing course metadata.`
+                );
+              }
+
+              if (!Array.isArray(content.mcqs) || content.mcqs.length !== 5) {
+                throw new Error(
+                  `${language}/${files[i]} must contain exactly 5 MCQs.`
+                );
+              }
+            }
+
+            console.log(
+              `${language} lessons validated: ${files.length}`
             );
-
-            if (Number(content.day) !== day) {
-              throw new Error(`${files[i]} has an incorrect day value.`);
-            }
-
-            if (!content.courseDate || !content.publishAt) {
-              throw new Error(`${files[i]} is missing course metadata.`);
-            }
-
-            if (!Array.isArray(content.mcqs) || content.mcqs.length !== 5) {
-              throw new Error(`${files[i]} must contain exactly 5 MCQs.`);
-            }
           }
-
-          console.log(`Tamil lessons validated: ${files.length}`);
           NODE
 
           # --------------------------------------------
@@ -320,7 +336,6 @@ jobs:
           echo "=============================================="
           echo "SOURCE VALIDATION: PASSED"
           echo "=============================================="
-
 
       # ======================================================
       # PREPARE PRODUCTION DIST
@@ -334,9 +349,10 @@ jobs:
 
           mkdir -p dist/data
           mkdir -p dist/tamil/data
+          mkdir -p dist/kannada/data
 
           # --------------------------------------------
-          # TELUGU APPLICATION
+          # ROOT TELUGU APPLICATION
           # --------------------------------------------
 
           cp index.html dist/
@@ -364,6 +380,17 @@ jobs:
           cp tamil/app-config.json dist/tamil/
 
           # --------------------------------------------
+          # KANNADA APPLICATION
+          # --------------------------------------------
+
+          cp kannada/index.html dist/kannada/
+          cp kannada/main.css dist/kannada/
+          cp kannada/app.js dist/kannada/
+          cp kannada/sw.js dist/kannada/
+          cp kannada/manifest.json dist/kannada/
+          cp kannada/app-config.json dist/kannada/
+
+          # --------------------------------------------
           # CUSTOM DOMAIN
           # --------------------------------------------
 
@@ -374,7 +401,6 @@ jobs:
           echo "Production folders prepared."
 
           find dist -maxdepth 3 -type f | sort
-
 
       # ======================================================
       # PROTECT TELUGU LESSON DATA
@@ -394,19 +420,18 @@ jobs:
 
           echo "Telugu lesson protection completed."
 
-
       # ======================================================
-      # PROTECT TAMIL LESSON DATA
+      # PROTECT TAMIL AND KANNADA LESSON DATA
       #
       # FORMAT:
       # [12-byte IV]
       # [16-byte authentication tag]
       # [encrypted GZIP payload]
       #
-      # SAME FORMAT AS TELUGU APPLICATION
+      # AES-256-GCM
       # ======================================================
 
-      - name: Protect Tamil Lesson Data
+      - name: Protect Tamil and Kannada Lesson Data
         env:
           AIVIDHYA_DATA_KEY: ${{ secrets.AIVIDHYA_DATA_KEY }}
         run: |
@@ -417,9 +442,6 @@ jobs:
           import path from "node:path";
           import crypto from "node:crypto";
           import zlib from "node:zlib";
-
-          const sourceDir = "tamil/data";
-          const outputDir = "dist/tamil/data";
 
           const keyText = process.env.AIVIDHYA_DATA_KEY;
 
@@ -433,125 +455,135 @@ jobs:
             throw new Error("AIVIDHYA_DATA_KEY must be 32 bytes.");
           }
 
-          if (!fs.existsSync(sourceDir)) {
-            throw new Error("tamil/data directory is missing.");
-          }
+          for (const language of ["tamil", "kannada"]) {
+            const sourceDir = `${language}/data`;
+            const outputDir = `dist/${language}/data`;
 
-          fs.rmSync(outputDir, {
-            recursive: true,
-            force: true
-          });
-
-          fs.mkdirSync(outputDir, {
-            recursive: true
-          });
-
-          const files = fs.readdirSync(sourceDir)
-            .filter(file => /^day-\d{3}\.json$/.test(file))
-            .sort();
-
-          if (files.length > 365) {
-            throw new Error("More than 365 Tamil lesson files found.");
-          }
-
-          let sourceBytes = 0;
-          let protectedBytes = 0;
-
-          for (let i = 0; i < files.length; i++) {
-            const file = files[i];
-            const match = file.match(/^day-(\d{3})\.json$/);
-            const day = Number(match[1]);
-
-            if (day !== i + 1) {
-              throw new Error(
-                `Tamil lesson sequence broken at ${file}.`
-              );
+            if (!fs.existsSync(sourceDir)) {
+              throw new Error(`${sourceDir} directory is missing.`);
             }
 
-            const sourceFile = path.join(sourceDir, file);
-            const jsonText = fs.readFileSync(sourceFile, "utf8");
-
-            const lesson = JSON.parse(jsonText);
-
-            if (Number(lesson.day) !== day) {
-              throw new Error(
-                `${file}: JSON day does not match its filename.`
-              );
-            }
-
-            const input = Buffer.from(jsonText, "utf8");
-
-            const compressed = zlib.gzipSync(input, {
-              level: 9
+            fs.rmSync(outputDir, {
+              recursive: true,
+              force: true
             });
 
-            const iv = crypto.randomBytes(12);
+            fs.mkdirSync(outputDir, {
+              recursive: true
+            });
 
-            const cipher = crypto.createCipheriv(
-              "aes-256-gcm",
-              key,
-              iv,
-              { authTagLength: 16 }
-            );
+            const files = fs.readdirSync(sourceDir)
+              .filter(file => /^day-\d{3}\.json$/.test(file))
+              .sort();
 
-            const encrypted = Buffer.concat([
-              cipher.update(compressed),
-              cipher.final()
-            ]);
+            if (files.length > 365) {
+              throw new Error(
+                `More than 365 ${language} lesson files found.`
+              );
+            }
 
-            const authTag = cipher.getAuthTag();
+            let sourceBytes = 0;
+            let protectedBytes = 0;
 
-            const output = Buffer.concat([
-              iv,
-              authTag,
-              encrypted
-            ]);
+            for (let i = 0; i < files.length; i++) {
+              const file = files[i];
+              const match = file.match(/^day-(\d{3})\.json$/);
+              const day = Number(match[1]);
 
-            const outputFile = path.join(
-              outputDir,
-              file.replace(/\.json$/, ".dat")
-            );
+              if (day !== i + 1) {
+                throw new Error(
+                  `${language} lesson sequence broken at ${file}.`
+                );
+              }
 
-            fs.writeFileSync(outputFile, output);
+              const sourceFile = path.join(sourceDir, file);
+              const jsonText = fs.readFileSync(sourceFile, "utf8");
 
-            sourceBytes += input.length;
-            protectedBytes += output.length;
+              const lesson = JSON.parse(jsonText);
 
+              if (Number(lesson.day) !== day) {
+                throw new Error(
+                  `${language}/${file}: JSON day does not match its filename.`
+                );
+              }
+
+              const input = Buffer.from(jsonText, "utf8");
+
+              const compressed = zlib.gzipSync(input, {
+                level: 9
+              });
+
+              const iv = crypto.randomBytes(12);
+
+              const cipher = crypto.createCipheriv(
+                "aes-256-gcm",
+                key,
+                iv,
+                { authTagLength: 16 }
+              );
+
+              const encrypted = Buffer.concat([
+                cipher.update(compressed),
+                cipher.final()
+              ]);
+
+              const authTag = cipher.getAuthTag();
+
+              const output = Buffer.concat([
+                iv,
+                authTag,
+                encrypted
+              ]);
+
+              const outputFile = path.join(
+                outputDir,
+                file.replace(/\.json$/, ".dat")
+              );
+
+              fs.writeFileSync(outputFile, output);
+
+              sourceBytes += input.length;
+              protectedBytes += output.length;
+
+              console.log(
+                `${language} protected: ${file} -> ${path.basename(outputFile)}`
+              );
+            }
+
+            const datFiles = fs.readdirSync(outputDir)
+              .filter(file => /^day-\d{3}\.dat$/.test(file));
+
+            const jsonFiles = fs.readdirSync(outputDir)
+              .filter(file => /\.json$/i.test(file));
+
+            if (datFiles.length !== files.length) {
+              throw new Error(
+                `${language} protection count mismatch. JSON=${files.length}, DAT=${datFiles.length}.`
+              );
+            }
+
+            if (jsonFiles.length !== 0) {
+              throw new Error(
+                `Plain ${language} JSON files found in production data.`
+              );
+            }
+
+            console.log("");
             console.log(
-              `Tamil protected: ${file} -> ${path.basename(outputFile)}`
+              `${language} AES-256-GCM protection completed.`
             );
+            console.log(`${language} source lessons: ${files.length}`);
+            console.log(`${language} protected DAT: ${datFiles.length}`);
+            console.log(`Source bytes: ${sourceBytes}`);
+            console.log(`Protected bytes: ${protectedBytes}`);
           }
-
-          const datFiles = fs.readdirSync(outputDir)
-            .filter(file => /^day-\d{3}\.dat$/.test(file));
-
-          const jsonFiles = fs.readdirSync(outputDir)
-            .filter(file => /\.json$/i.test(file));
-
-          if (datFiles.length !== files.length) {
-            throw new Error(
-              `Tamil protection count mismatch. JSON=${files.length}, DAT=${datFiles.length}.`
-            );
-          }
-
-          if (jsonFiles.length !== 0) {
-            throw new Error("Plain Tamil JSON files found in production data.");
-          }
-
-          console.log("");
-          console.log("Tamil AES-256-GCM protection completed.");
-          console.log(`Tamil source lessons: ${files.length}`);
-          console.log(`Tamil protected DAT: ${datFiles.length}`);
-          console.log(`Source bytes: ${sourceBytes}`);
-          console.log(`Protected bytes: ${protectedBytes}`);
           NODE
 
-
       # ======================================================
-      # INJECT DECRYPTION KEY INTO BOTH APPLICATIONS
+      # INJECT DECRYPTION KEY INTO ALL APPLICATIONS
       # ======================================================
 
-      - name: Inject Telugu and Tamil Decryption Keys
+      - name: Inject Decryption Keys
         env:
           AIVIDHYA_DATA_KEY: ${{ secrets.AIVIDHYA_DATA_KEY }}
         run: |
@@ -568,12 +600,15 @@ jobs:
           }
 
           if (Buffer.from(key, "base64").length !== 32) {
-            throw new Error("AIVIDHYA_DATA_KEY must decode to 32 bytes.");
+            throw new Error(
+              "AIVIDHYA_DATA_KEY must decode to 32 bytes."
+            );
           }
 
           const files = [
             "dist/app.js",
-            "dist/tamil/app.js"
+            "dist/tamil/app.js",
+            "dist/kannada/app.js"
           ];
 
           for (const file of files) {
@@ -611,39 +646,34 @@ jobs:
 
           node --check dist/app.js
           node --check dist/tamil/app.js
-
+          node --check dist/kannada/app.js
 
       # ======================================================
-      # MINIFY TELUGU AND TAMIL HTML
+      # MINIFY ALL HTML FILES
       # ======================================================
 
       - name: Minify HTML
         run: |
           set -euo pipefail
 
-          html-minifier-terser \
-            --collapse-whitespace \
-            --remove-comments \
-            --remove-redundant-attributes \
-            --remove-script-type-attributes \
-            --remove-style-link-type-attributes \
-            --use-short-doctype \
+          for file in \
             dist/index.html \
-            -o dist/index.html
-
-          html-minifier-terser \
-            --collapse-whitespace \
-            --remove-comments \
-            --remove-redundant-attributes \
-            --remove-script-type-attributes \
-            --remove-style-link-type-attributes \
-            --use-short-doctype \
             dist/tamil/index.html \
-            -o dist/tamil/index.html
-
+            dist/kannada/index.html
+          do
+            html-minifier-terser \
+              --collapse-whitespace \
+              --remove-comments \
+              --remove-redundant-attributes \
+              --remove-script-type-attributes \
+              --remove-style-link-type-attributes \
+              --use-short-doctype \
+              "$file" \
+              -o "$file"
+          done
 
       # ======================================================
-      # MAKE BOTH HTML FILES SINGLE LINE
+      # MAKE ALL HTML FILES SINGLE LINE
       # ======================================================
 
       - name: Make HTML Single Line
@@ -655,7 +685,8 @@ jobs:
 
           for (const file of [
             "dist/index.html",
-            "dist/tamil/index.html"
+            "dist/tamil/index.html",
+            "dist/kannada/index.html"
           ]) {
             const content = fs.readFileSync(file, "utf8")
               .replace(/\r?\n|\r/g, "")
@@ -667,21 +698,24 @@ jobs:
           }
           NODE
 
-
       # ======================================================
-      # MINIFY BOTH CSS FILES
+      # MINIFY ALL CSS FILES
       # ======================================================
 
       - name: Minify CSS
         run: |
           set -euo pipefail
 
-          cleancss -O2 dist/main.css -o dist/main.css
-          cleancss -O2 dist/tamil/main.css -o dist/tamil/main.css
-
+          for file in \
+            dist/main.css \
+            dist/tamil/main.css \
+            dist/kannada/main.css
+          do
+            cleancss -O2 "$file" -o "$file"
+          done
 
       # ======================================================
-      # MAKE BOTH CSS FILES SINGLE LINE
+      # MAKE ALL CSS FILES SINGLE LINE
       # ======================================================
 
       - name: Make CSS Single Line
@@ -693,7 +727,8 @@ jobs:
 
           for (const file of [
             "dist/main.css",
-            "dist/tamil/main.css"
+            "dist/tamil/main.css",
+            "dist/kannada/main.css"
           ]) {
             const content = fs.readFileSync(file, "utf8")
               .replace(/\r?\n|\r/g, "")
@@ -705,64 +740,53 @@ jobs:
           }
           NODE
 
-
       # ======================================================
-      # MINIFY BOTH JAVASCRIPT FILES
+      # MINIFY ALL JAVASCRIPT FILES
       # ======================================================
 
       - name: Minify JavaScript
         run: |
           set -euo pipefail
 
-          terser dist/app.js \
-            --compress \
-            --mangle \
-            -o dist/app.js
-
-          terser dist/tamil/app.js \
-            --compress \
-            --mangle \
-            -o dist/tamil/app.js
-
+          for file in \
+            dist/app.js \
+            dist/tamil/app.js \
+            dist/kannada/app.js
+          do
+            terser "$file" \
+              --compress \
+              --mangle \
+              -o "$file"
+          done
 
       # ======================================================
-      # OBFUSCATE BOTH JAVASCRIPT FILES
+      # OBFUSCATE ALL JAVASCRIPT FILES
       # ======================================================
 
       - name: Obfuscate JavaScript
         run: |
           set -euo pipefail
 
-          javascript-obfuscator dist/app.js \
-            --output dist/app.js \
-            --compact true \
-            --control-flow-flattening true \
-            --control-flow-flattening-threshold 0.75 \
-            --dead-code-injection true \
-            --dead-code-injection-threshold 0.2 \
-            --disable-console-output true \
-            --identifier-names-generator hexadecimal \
-            --rename-globals false \
-            --self-defending true \
-            --split-strings true \
-            --string-array true \
-            --string-array-encoding base64
-
-          javascript-obfuscator dist/tamil/app.js \
-            --output dist/tamil/app.js \
-            --compact true \
-            --control-flow-flattening true \
-            --control-flow-flattening-threshold 0.75 \
-            --dead-code-injection true \
-            --dead-code-injection-threshold 0.2 \
-            --disable-console-output true \
-            --identifier-names-generator hexadecimal \
-            --rename-globals false \
-            --self-defending true \
-            --split-strings true \
-            --string-array true \
-            --string-array-encoding base64
-
+          for file in \
+            dist/app.js \
+            dist/tamil/app.js \
+            dist/kannada/app.js
+          do
+            javascript-obfuscator "$file" \
+              --output "$file" \
+              --compact true \
+              --control-flow-flattening true \
+              --control-flow-flattening-threshold 0.75 \
+              --dead-code-injection true \
+              --dead-code-injection-threshold 0.2 \
+              --disable-console-output true \
+              --identifier-names-generator hexadecimal \
+              --rename-globals false \
+              --self-defending true \
+              --split-strings true \
+              --string-array true \
+              --string-array-encoding base64
+          done
 
       # ======================================================
       # VERIFY DECRYPTION KEY INJECTION
@@ -772,7 +796,11 @@ jobs:
         run: |
           set -euo pipefail
 
-          for file in dist/app.js dist/tamil/app.js; do
+          for file in \
+            dist/app.js \
+            dist/tamil/app.js \
+            dist/kannada/app.js
+          do
             if grep -Fq '__AIVIDHYA_DATA_KEY__' "$file"; then
               echo "ERROR: Key placeholder remains in $file"
               exit 1
@@ -780,7 +808,6 @@ jobs:
 
             echo "Key injection verified: $file"
           done
-
 
       # ======================================================
       # CACHE VERSION
@@ -796,16 +823,19 @@ jobs:
 
           echo "Asset version: $VERSION"
 
-
       # ======================================================
-      # CACHE BUST BOTH APPLICATIONS
+      # CACHE BUST ALL APPLICATIONS
       # ======================================================
 
       - name: Apply Asset Cache Busting
         run: |
           set -euo pipefail
 
-          for file in dist/index.html dist/tamil/index.html; do
+          for file in \
+            dist/index.html \
+            dist/tamil/index.html \
+            dist/kannada/index.html
+          do
             sed -i \
               "s|href=\"./main.css\"|href=\"./main.css?v=$VERSION\"|g" \
               "$file"
@@ -819,8 +849,7 @@ jobs:
               "$file"
           done
 
-          echo "Cache busting applied to both applications."
-
+          echo "Cache busting applied to all applications."
 
       # ======================================================
       # VERIFY SINGLE-LINE HTML AND CSS
@@ -837,7 +866,9 @@ jobs:
             "dist/index.html",
             "dist/main.css",
             "dist/tamil/index.html",
-            "dist/tamil/main.css"
+            "dist/tamil/main.css",
+            "dist/kannada/index.html",
+            "dist/kannada/main.css"
           ];
 
           for (const file of files) {
@@ -855,74 +886,60 @@ jobs:
           }
           NODE
 
-
       # ======================================================
-      # VERIFY BOTH PROTECTED DATA DIRECTORIES
+      # VERIFY PROTECTED DATA DIRECTORIES
       # ======================================================
 
       - name: Verify Production Build
         run: |
           set -euo pipefail
 
-          echo "=============================================="
-          echo "TELUGU PROTECTED DATA"
-          echo "=============================================="
+          # --------------------------------------------
+          # VERIFY ALL THREE DATA DIRECTORIES
+          # --------------------------------------------
 
-          ROOT_SOURCE_COUNT=$(
-            find data -maxdepth 1 -type f -name 'day-*.json' | wc -l
-          )
+          for language in telugu tamil kannada; do
 
-          ROOT_DAT_COUNT=$(
-            find dist/data -maxdepth 1 -type f -name 'day-*.dat' | wc -l
-          )
+            if [ "$language" = "telugu" ]; then
+              source_dir="data"
+              output_dir="dist/data"
+            else
+              source_dir="$language/data"
+              output_dir="dist/$language/data"
+            fi
 
-          ROOT_JSON_COUNT=$(
-            find dist/data -maxdepth 1 -type f -name 'day-*.json' | wc -l
-          )
+            echo ""
+            echo "=============================================="
+            echo "$language PROTECTED DATA"
+            echo "=============================================="
 
-          echo "Source JSON: $ROOT_SOURCE_COUNT"
-          echo "Protected DAT: $ROOT_DAT_COUNT"
-          echo "Production JSON: $ROOT_JSON_COUNT"
+            SOURCE_COUNT=$(
+              find "$source_dir" -maxdepth 1 -type f -name 'day-*.json' | wc -l
+            )
 
-          if [ "$ROOT_DAT_COUNT" -ne "$ROOT_SOURCE_COUNT" ]; then
-            echo "ERROR: Telugu protection count mismatch."
-            exit 1
-          fi
+            DAT_COUNT=$(
+              find "$output_dir" -maxdepth 1 -type f -name 'day-*.dat' | wc -l
+            )
 
-          if [ "$ROOT_JSON_COUNT" -ne 0 ]; then
-            echo "ERROR: Plain Telugu JSON found in production."
-            exit 1
-          fi
+            JSON_COUNT=$(
+              find "$output_dir" -maxdepth 1 -type f -name 'day-*.json' | wc -l
+            )
 
-          echo "=============================================="
-          echo "TAMIL PROTECTED DATA"
-          echo "=============================================="
+            echo "Source JSON: $SOURCE_COUNT"
+            echo "Protected DAT: $DAT_COUNT"
+            echo "Production JSON: $JSON_COUNT"
 
-          TAMIL_SOURCE_COUNT=$(
-            find tamil/data -maxdepth 1 -type f -name 'day-*.json' | wc -l
-          )
+            if [ "$DAT_COUNT" -ne "$SOURCE_COUNT" ]; then
+              echo "ERROR: $language protection count mismatch."
+              exit 1
+            fi
 
-          TAMIL_DAT_COUNT=$(
-            find dist/tamil/data -maxdepth 1 -type f -name 'day-*.dat' | wc -l
-          )
+            if [ "$JSON_COUNT" -ne 0 ]; then
+              echo "ERROR: Plain $language JSON found in production."
+              exit 1
+            fi
 
-          TAMIL_JSON_COUNT=$(
-            find dist/tamil/data -maxdepth 1 -type f -name 'day-*.json' | wc -l
-          )
-
-          echo "Source JSON: $TAMIL_SOURCE_COUNT"
-          echo "Protected DAT: $TAMIL_DAT_COUNT"
-          echo "Production JSON: $TAMIL_JSON_COUNT"
-
-          if [ "$TAMIL_DAT_COUNT" -ne "$TAMIL_SOURCE_COUNT" ]; then
-            echo "ERROR: Tamil protection count mismatch."
-            exit 1
-          fi
-
-          if [ "$TAMIL_JSON_COUNT" -ne 0 ]; then
-            echo "ERROR: Plain Tamil JSON found in production."
-            exit 1
-          fi
+          done
 
           # --------------------------------------------
           # REQUIRED PRODUCTION FILES
@@ -938,12 +955,20 @@ jobs:
             "dist/icons/logo.png"
             "dist/icons/icon-192.png"
             "dist/icons/icon-512.png"
+
             "dist/tamil/index.html"
             "dist/tamil/main.css"
             "dist/tamil/app.js"
             "dist/tamil/sw.js"
             "dist/tamil/manifest.json"
             "dist/tamil/app-config.json"
+
+            "dist/kannada/index.html"
+            "dist/kannada/main.css"
+            "dist/kannada/app.js"
+            "dist/kannada/sw.js"
+            "dist/kannada/manifest.json"
+            "dist/kannada/app-config.json"
           )
 
           for file in "${REQUIRED_DIST[@]}"; do
@@ -954,24 +979,30 @@ jobs:
           done
 
           # --------------------------------------------
-          # VERIFY BOTH KEY PLACEHOLDERS
+          # VERIFY KEY PLACEHOLDERS
           # --------------------------------------------
 
-          if grep -Fq '__AIVIDHYA_DATA_KEY__' dist/app.js; then
-            echo "ERROR: Telugu key placeholder remains."
-            exit 1
-          fi
-
-          if grep -Fq '__AIVIDHYA_DATA_KEY__' dist/tamil/app.js; then
-            echo "ERROR: Tamil key placeholder remains."
-            exit 1
-          fi
+          for file in \
+            dist/app.js \
+            dist/tamil/app.js \
+            dist/kannada/app.js
+          do
+            if grep -Fq '__AIVIDHYA_DATA_KEY__' "$file"; then
+              echo "ERROR: Key placeholder remains in $file"
+              exit 1
+            fi
+          done
 
           # --------------------------------------------
           # VERIFY NO SOURCE JSON IN DIST
           # --------------------------------------------
 
-          if find dist/data dist/tamil/data -type f -name 'day-*.json' | grep -q .; then
+          if find \
+            dist/data \
+            dist/tamil/data \
+            dist/kannada/data \
+            -type f -name 'day-*.json' | grep -q .
+          then
             echo "ERROR: Plain lesson JSON found in production."
             exit 1
           fi
@@ -989,14 +1020,12 @@ jobs:
           echo "TOTAL BUILD SIZE"
           du -sh dist
 
-
       # ======================================================
       # CONFIGURE GITHUB PAGES
       # ======================================================
 
       - name: Setup GitHub Pages
         uses: actions/configure-pages@v5
-
 
       # ======================================================
       # UPLOAD GITHUB PAGES ARTIFACT
@@ -1007,7 +1036,6 @@ jobs:
         with:
           path: ./dist
 
-
       # ======================================================
       # DEPLOY
       # ======================================================
@@ -1015,7 +1043,6 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
-
 
       # ======================================================
       # SUCCESS
@@ -1046,14 +1073,30 @@ jobs:
           echo "✓ Tamil AES-256-GCM encryption"
 
           echo ""
+          echo "KANNADA APPLICATION:"
+          echo "✓ Kannada application deployed inside /kannada/"
+          echo "✓ Kannada HTML, CSS and JavaScript deployed"
+          echo "✓ Kannada JavaScript minified and obfuscated"
+          echo "✓ Kannada lesson JSON protected separately"
+          echo "✓ Kannada AES-256-GCM encryption"
+
+          echo ""
           echo "SHARED:"
           echo "✓ Shared icons deployed"
           echo "✓ Plain lesson JSON excluded from production"
-          echo "✓ Decryption key injected into both applications"
+          echo "✓ Decryption key injected into all applications"
           echo "✓ Cache busting enabled"
           echo "✓ Service workers preserved"
           echo "✓ GitHub Pages deployment complete"
 
           echo ""
-          echo "Tamil URL:"
+          echo "TELUGU URL:"
+          echo "https://aividhya.vidhwaan.com/"
+
+          echo ""
+          echo "TAMIL URL:"
           echo "https://aividhya.vidhwaan.com/tamil/"
+
+          echo ""
+          echo "KANNADA URL:"
+          echo "https://aividhya.vidhwaan.com/kannada/"
