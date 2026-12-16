@@ -70,7 +70,9 @@ jobs:
             : syllabus?.days;
 
           if (!Array.isArray(days)) {
-            throw new Error("Kannada syllabus does not contain a valid days array.");
+            throw new Error(
+              "Kannada syllabus does not contain a valid days array."
+            );
           }
 
           if (days.length !== Number(config.totalDays)) {
@@ -84,7 +86,7 @@ jobs:
 
       - name: Validate Groq API configuration
         env:
-          GROQ_API_KEY_1: ${{ secrets.GROQ_API_KEY_2 || secrets.GROQ_API_KEY }}
+          GROQ_API_KEY_2: ${{ secrets.GROQ_API_KEY_2 }}
           GROQ_MODEL: openai/gpt-oss-120b
         run: |
           node --input-type=module <<'NODE'
@@ -92,7 +94,7 @@ jobs:
 
           if (!key) {
             throw new Error(
-              "GROQ_API_KEY_1 or GROQ_API_KEY GitHub Secret is missing."
+              "GROQ_API_KEY_2 GitHub Secret is missing."
             );
           }
 
@@ -102,14 +104,13 @@ jobs:
             );
           }
 
-          console.log("Groq API key: configured");
+          console.log("Groq API key 2: configured");
           console.log("Groq model:", process.env.GROQ_MODEL);
           NODE
 
       - name: Generate exactly one next Kannada lesson
         env:
-          GROQ_API_KEY_1: ${{ secrets.GROQ_API_KEY_2 || secrets.GROQ_API_KEY }}
-          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY_2 || secrets.GROQ_API_KEY }}
+          GROQ_API_KEY_2: ${{ secrets.GROQ_API_KEY_2 }}
           GROQ_MODEL: openai/gpt-oss-120b
         run: node kannada/generator/generate-day.js
 
@@ -167,7 +168,9 @@ jobs:
             }
 
             if (!Array.isArray(content.mcqs) || content.mcqs.length !== 5) {
-              throw new Error(`${file}: must contain exactly 5 MCQs.`);
+              throw new Error(
+                `${file}: must contain exactly 5 MCQs.`
+              );
             }
 
             console.log(`Validated: ${file}`);
