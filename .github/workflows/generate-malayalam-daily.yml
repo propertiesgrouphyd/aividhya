@@ -1,0 +1,212 @@
+
+name: VIDHWAAN AIVidhya Malayalam — Daily AI Lesson
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vidhwaan-aividhya-malayalam-daily-generation
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    name: Generate Next Malayalam Daily Lesson
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: .
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate Malayalam project files
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+
+          const requiredFiles = [
+            "malayalam/app-config.json",
+            "malayalam/syllabus.json",
+            "malayalam/generator/generate-day.js",
+            "malayalam/generator/prompt.js",
+            "malayalam/generator/groq.js",
+            "malayalam/generator/validate-day.js"
+          ];
+
+          for (const file of requiredFiles) {
+            if (!fs.existsSync(file)) {
+              throw new Error(`Required Malayalam file missing: ${file}`);
+            }
+
+            console.log(`OK: ${file}`);
+          }
+
+          const config = JSON.parse(
+            fs.readFileSync("malayalam/app-config.json", "utf8")
+          );
+
+          const syllabus = JSON.parse(
+            fs.readFileSync("malayalam/syllabus.json", "utf8")
+          );
+
+          const days = Array.isArray(syllabus)
+            ? syllabus
+            : syllabus?.days;
+
+          if (!Array.isArray(days)) {
+            throw new Error(
+              "Malayalam syllabus does not contain a valid days array."
+            );
+          }
+
+          if (days.length !== Number(config.totalDays)) {
+            throw new Error(
+              `Malayalam syllabus has ${days.length} days; config requires ${config.totalDays}.`
+            );
+          }
+
+          console.log("Malayalam project validation: PASSED");
+          NODE
+
+      - name: Validate Groq API configuration
+        env:
+          GROQ_API_KEY_4: ${{ secrets.GROQ_API_KEY_4 }}
+          GROQ_MODEL: openai/gpt-oss-120b
+        run: |
+          node --input-type=module <<'NODE'
+          const key = process.env.GROQ_API_KEY_4;
+
+          if (!key) {
+            throw new Error(
+              "GROQ_API_KEY_4 GitHub Secret is missing."
+            );
+          }
+
+          if (!key.startsWith("gsk_")) {
+            throw new Error(
+              "Groq API key does not have the expected format."
+            );
+          }
+
+          console.log("Groq API key: configured");
+          console.log("Groq model:", process.env.GROQ_MODEL);
+          NODE
+
+      - name: Generate exactly one next Malayalam lesson
+        env:
+          GROQ_API_KEY_4: ${{ secrets.GROQ_API_KEY_4 }}
+          GROQ_MODEL: openai/gpt-oss-120b
+        run: node malayalam/generator/generate-day.js
+
+      - name: Validate generated Malayalam lesson files
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+
+          const directory = "malayalam/data";
+
+          if (!fs.existsSync(directory)) {
+            throw new Error(
+              "malayalam/data directory does not exist."
+            );
+          }
+
+          const files = fs.readdirSync(directory)
+            .filter(name => /^day-\d{3}\.json$/.test(name))
+            .sort();
+
+          console.log(`Malayalam lesson files: ${files.length}`);
+
+          if (files.length > 365) {
+            throw new Error(
+              "More than 365 Malayalam lesson files exist."
+            );
+          }
+
+          let expected = 1;
+
+          for (const file of files) {
+            const match = file.match(/^day-(\d{3})\.json$/);
+            const day = Number(match[1]);
+
+            if (day !== expected) {
+              throw new Error(
+                `Malayalam lesson sequence broken. Expected Day ${expected}, found Day ${day}.`
+              );
+            }
+
+            const filePath = `${directory}/${file}`;
+
+            const content = JSON.parse(
+              fs.readFileSync(filePath, "utf8")
+            );
+
+            if (Number(content.day) !== day) {
+              throw new Error(
+                `${file}: JSON day does not match filename.`
+              );
+            }
+
+            if (!content.courseDate) {
+              throw new Error(`${file}: missing courseDate.`);
+            }
+
+            if (!content.publishAt) {
+              throw new Error(`${file}: missing publishAt.`);
+            }
+
+            if (
+              !Array.isArray(content.mcqs) ||
+              content.mcqs.length !== 5
+            ) {
+              throw new Error(
+                `${file}: must contain exactly 5 MCQs.`
+              );
+            }
+
+            console.log(`Validated: ${file}`);
+            expected++;
+          }
+
+          console.log("Malayalam lesson sequence: VALID");
+          console.log("Malayalam lesson metadata: VALID");
+          NODE
+
+      - name: Show repository changes
+        run: |
+          git status --short
+          git diff --stat
+
+      - name: Commit generated Malayalam lesson
+        run: |
+          git add malayalam/data/day-*.json
+
+          if git diff --cached --quiet; then
+            echo "No new Malayalam lesson changes to commit."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git commit -m "chore: generate Malayalam daily AI lesson"
+
+          git push
+
+          echo "Malayalam lesson committed and pushed."
