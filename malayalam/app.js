@@ -4,7 +4,7 @@
 
   const COURSE = Object.freeze({
     totalDays: 365,
-    startDate: "2026-12-13",
+    startDate: "2026-12-16",
     publishHour: 6,
     timezone: "Asia/Kolkata",
     dataPath: "./data/"
