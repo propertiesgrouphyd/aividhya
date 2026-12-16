@@ -1,5 +1,5 @@
 
-name: VIDHWAAN AIVidhya — Telugu, Tamil and Kannada Deployment
+name: VIDHWAAN AIVidhya — Telugu, Tamil, Kannada and Malayalam Deployment
 
 on:
   workflow_dispatch:
@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   deploy:
-    name: Build and Deploy All Three Applications
+    name: Build and Deploy All Four Applications
     runs-on: ubuntu-latest
 
     environment:
@@ -26,7 +26,6 @@ jobs:
       PROJECT_NAME: vidhwaan-aividhya
 
     steps:
-
       # ======================================================
       # CHECKOUT
       # ======================================================
@@ -60,7 +59,7 @@ jobs:
       # VALIDATE SOURCE FILES
       # ======================================================
 
-      - name: Validate Telugu, Tamil and Kannada Applications
+      - name: Validate All Four Applications
         env:
           AIVIDHYA_DATA_KEY: ${{ secrets.AIVIDHYA_DATA_KEY }}
         run: |
@@ -96,7 +95,7 @@ jobs:
           NODE
 
           # --------------------------------------------
-          # ROOT TELUGU APPLICATION
+          # VALIDATE ROOT TELUGU APPLICATION
           # --------------------------------------------
 
           ROOT_REQUIRED=(
@@ -124,11 +123,13 @@ jobs:
           node --check sw.js
           node --check scripts/protect-data.js
 
+          echo "Telugu source files validated."
+
           # --------------------------------------------
-          # TAMIL AND KANNADA APPLICATIONS
+          # VALIDATE TAMIL, KANNADA AND MALAYALAM
           # --------------------------------------------
 
-          for language in tamil kannada; do
+          for language in tamil kannada malayalam; do
 
             REQUIRED_FILES=(
               "$language/index.html"
@@ -205,13 +206,13 @@ jobs:
           NODE
 
           # --------------------------------------------
-          # VALIDATE TAMIL AND KANNADA CONFIGURATIONS
+          # VALIDATE LANGUAGE CONFIGURATIONS AND SYLLABI
           # --------------------------------------------
 
           node --input-type=module <<'NODE'
           import fs from "node:fs";
 
-          for (const language of ["tamil", "kannada"]) {
+          for (const language of ["tamil", "kannada", "malayalam"]) {
             const config = JSON.parse(
               fs.readFileSync(`${language}/app-config.json`, "utf8")
             );
@@ -248,7 +249,9 @@ jobs:
             }
 
             if (config.timezone !== "Asia/Kolkata") {
-              throw new Error(`${language} timezone must be Asia/Kolkata.`);
+              throw new Error(
+                `${language} timezone must be Asia/Kolkata.`
+              );
             }
 
             for (let i = 0; i < days.length; i++) {
@@ -266,15 +269,15 @@ jobs:
           NODE
 
           # --------------------------------------------
-          # VALIDATE TAMIL AND KANNADA LESSONS
+          # VALIDATE TAMIL, KANNADA AND MALAYALAM LESSONS
           # --------------------------------------------
 
-          mkdir -p tamil/data kannada/data
+          mkdir -p tamil/data kannada/data malayalam/data
 
           node --input-type=module <<'NODE'
           import fs from "node:fs";
 
-          for (const language of ["tamil", "kannada"]) {
+          for (const language of ["tamil", "kannada", "malayalam"]) {
             const directory = `${language}/data`;
 
             const files = fs.readdirSync(directory)
@@ -314,7 +317,10 @@ jobs:
                 );
               }
 
-              if (!Array.isArray(content.mcqs) || content.mcqs.length !== 5) {
+              if (
+                !Array.isArray(content.mcqs) ||
+                content.mcqs.length !== 5
+              ) {
                 throw new Error(
                   `${language}/${files[i]} must contain exactly 5 MCQs.`
                 );
@@ -350,6 +356,7 @@ jobs:
           mkdir -p dist/data
           mkdir -p dist/tamil/data
           mkdir -p dist/kannada/data
+          mkdir -p dist/malayalam/data
 
           # --------------------------------------------
           # ROOT TELUGU APPLICATION
@@ -391,6 +398,17 @@ jobs:
           cp kannada/app-config.json dist/kannada/
 
           # --------------------------------------------
+          # MALAYALAM APPLICATION
+          # --------------------------------------------
+
+          cp malayalam/index.html dist/malayalam/
+          cp malayalam/main.css dist/malayalam/
+          cp malayalam/app.js dist/malayalam/
+          cp malayalam/sw.js dist/malayalam/
+          cp malayalam/manifest.json dist/malayalam/
+          cp malayalam/app-config.json dist/malayalam/
+
+          # --------------------------------------------
           # CUSTOM DOMAIN
           # --------------------------------------------
 
@@ -421,7 +439,7 @@ jobs:
           echo "Telugu lesson protection completed."
 
       # ======================================================
-      # PROTECT TAMIL AND KANNADA LESSON DATA
+      # PROTECT TAMIL, KANNADA AND MALAYALAM LESSON DATA
       #
       # FORMAT:
       # [12-byte IV]
@@ -431,7 +449,7 @@ jobs:
       # AES-256-GCM
       # ======================================================
 
-      - name: Protect Tamil and Kannada Lesson Data
+      - name: Protect Tamil, Kannada and Malayalam Lesson Data
         env:
           AIVIDHYA_DATA_KEY: ${{ secrets.AIVIDHYA_DATA_KEY }}
         run: |
@@ -455,7 +473,7 @@ jobs:
             throw new Error("AIVIDHYA_DATA_KEY must be 32 bytes.");
           }
 
-          for (const language of ["tamil", "kannada"]) {
+          for (const language of ["tamil", "kannada", "malayalam"]) {
             const sourceDir = `${language}/data`;
             const outputDir = `dist/${language}/data`;
 
@@ -504,6 +522,21 @@ jobs:
               if (Number(lesson.day) !== day) {
                 throw new Error(
                   `${language}/${file}: JSON day does not match its filename.`
+                );
+              }
+
+              if (!lesson.courseDate || !lesson.publishAt) {
+                throw new Error(
+                  `${language}/${file}: missing course metadata.`
+                );
+              }
+
+              if (
+                !Array.isArray(lesson.mcqs) ||
+                lesson.mcqs.length !== 5
+              ) {
+                throw new Error(
+                  `${language}/${file}: must contain exactly 5 MCQs.`
                 );
               }
 
@@ -608,7 +641,8 @@ jobs:
           const files = [
             "dist/app.js",
             "dist/tamil/app.js",
-            "dist/kannada/app.js"
+            "dist/kannada/app.js",
+            "dist/malayalam/app.js"
           ];
 
           for (const file of files) {
@@ -647,6 +681,7 @@ jobs:
           node --check dist/app.js
           node --check dist/tamil/app.js
           node --check dist/kannada/app.js
+          node --check dist/malayalam/app.js
 
       # ======================================================
       # MINIFY ALL HTML FILES
@@ -659,7 +694,8 @@ jobs:
           for file in \
             dist/index.html \
             dist/tamil/index.html \
-            dist/kannada/index.html
+            dist/kannada/index.html \
+            dist/malayalam/index.html
           do
             html-minifier-terser \
               --collapse-whitespace \
@@ -686,7 +722,8 @@ jobs:
           for (const file of [
             "dist/index.html",
             "dist/tamil/index.html",
-            "dist/kannada/index.html"
+            "dist/kannada/index.html",
+            "dist/malayalam/index.html"
           ]) {
             const content = fs.readFileSync(file, "utf8")
               .replace(/\r?\n|\r/g, "")
@@ -709,7 +746,8 @@ jobs:
           for file in \
             dist/main.css \
             dist/tamil/main.css \
-            dist/kannada/main.css
+            dist/kannada/main.css \
+            dist/malayalam/main.css
           do
             cleancss -O2 "$file" -o "$file"
           done
@@ -728,7 +766,8 @@ jobs:
           for (const file of [
             "dist/main.css",
             "dist/tamil/main.css",
-            "dist/kannada/main.css"
+            "dist/kannada/main.css",
+            "dist/malayalam/main.css"
           ]) {
             const content = fs.readFileSync(file, "utf8")
               .replace(/\r?\n|\r/g, "")
@@ -751,7 +790,8 @@ jobs:
           for file in \
             dist/app.js \
             dist/tamil/app.js \
-            dist/kannada/app.js
+            dist/kannada/app.js \
+            dist/malayalam/app.js
           do
             terser "$file" \
               --compress \
@@ -770,7 +810,8 @@ jobs:
           for file in \
             dist/app.js \
             dist/tamil/app.js \
-            dist/kannada/app.js
+            dist/kannada/app.js \
+            dist/malayalam/app.js
           do
             javascript-obfuscator "$file" \
               --output "$file" \
@@ -799,7 +840,8 @@ jobs:
           for file in \
             dist/app.js \
             dist/tamil/app.js \
-            dist/kannada/app.js
+            dist/kannada/app.js \
+            dist/malayalam/app.js
           do
             if grep -Fq '__AIVIDHYA_DATA_KEY__' "$file"; then
               echo "ERROR: Key placeholder remains in $file"
@@ -834,7 +876,8 @@ jobs:
           for file in \
             dist/index.html \
             dist/tamil/index.html \
-            dist/kannada/index.html
+            dist/kannada/index.html \
+            dist/malayalam/index.html
           do
             sed -i \
               "s|href=\"./main.css\"|href=\"./main.css?v=$VERSION\"|g" \
@@ -868,7 +911,9 @@ jobs:
             "dist/tamil/index.html",
             "dist/tamil/main.css",
             "dist/kannada/index.html",
-            "dist/kannada/main.css"
+            "dist/kannada/main.css",
+            "dist/malayalam/index.html",
+            "dist/malayalam/main.css"
           ];
 
           for (const file of files) {
@@ -895,10 +940,10 @@ jobs:
           set -euo pipefail
 
           # --------------------------------------------
-          # VERIFY ALL THREE DATA DIRECTORIES
+          # VERIFY ALL FOUR DATA DIRECTORIES
           # --------------------------------------------
 
-          for language in telugu tamil kannada; do
+          for language in telugu tamil kannada malayalam; do
 
             if [ "$language" = "telugu" ]; then
               source_dir="data"
@@ -969,6 +1014,13 @@ jobs:
             "dist/kannada/sw.js"
             "dist/kannada/manifest.json"
             "dist/kannada/app-config.json"
+
+            "dist/malayalam/index.html"
+            "dist/malayalam/main.css"
+            "dist/malayalam/app.js"
+            "dist/malayalam/sw.js"
+            "dist/malayalam/manifest.json"
+            "dist/malayalam/app-config.json"
           )
 
           for file in "${REQUIRED_DIST[@]}"; do
@@ -985,7 +1037,8 @@ jobs:
           for file in \
             dist/app.js \
             dist/tamil/app.js \
-            dist/kannada/app.js
+            dist/kannada/app.js \
+            dist/malayalam/app.js
           do
             if grep -Fq '__AIVIDHYA_DATA_KEY__' "$file"; then
               echo "ERROR: Key placeholder remains in $file"
@@ -1001,6 +1054,7 @@ jobs:
             dist/data \
             dist/tamil/data \
             dist/kannada/data \
+            dist/malayalam/data \
             -type f -name 'day-*.json' | grep -q .
           then
             echo "ERROR: Plain lesson JSON found in production."
@@ -1081,6 +1135,14 @@ jobs:
           echo "✓ Kannada AES-256-GCM encryption"
 
           echo ""
+          echo "MALAYALAM APPLICATION:"
+          echo "✓ Malayalam application deployed inside /malayalam/"
+          echo "✓ Malayalam HTML, CSS and JavaScript deployed"
+          echo "✓ Malayalam JavaScript minified and obfuscated"
+          echo "✓ Malayalam lesson JSON protected separately"
+          echo "✓ Malayalam AES-256-GCM encryption"
+
+          echo ""
           echo "SHARED:"
           echo "✓ Shared icons deployed"
           echo "✓ Plain lesson JSON excluded from production"
@@ -1100,3 +1162,7 @@ jobs:
           echo ""
           echo "KANNADA URL:"
           echo "https://aividhya.vidhwaan.com/kannada/"
+
+          echo ""
+          echo "MALAYALAM URL:"
+          echo "https://aividhya.vidhwaan.com/malayalam/"
