@@ -1,0 +1,140 @@
+{
+  "day": 9,
+  "courseDate": "2026-12-23",
+  "publishAt": "2026-12-23T06:00:00+05:30",
+  "title": "AI, Machine Learning, Deep Learning ಮತ್ತು Generative AI ನಡುವಿನ ಸಂಬಂಧ",
+  "introduction": "ಈ ಪಾಠದಲ್ಲಿ AI, Machine Learning, Deep Learning ಮತ್ತು Generative AI ಏನು, ಅವುಗಳ ವ್ಯತ್ಯಾಸ ಮತ್ತು ಪರಸ್ಪರ ಸಂಬಂಧವನ್ನು ಸರಳವಾಗಿ ತಿಳಿದುಕೊಳ್ಳಬಹುದು.",
+  "sections": [
+    {
+      "heading": "Artificial Intelligence (AI) ಎಂದರೇನು",
+      "subheading": "ಬುದ್ಧಿಮತ್ತೆಯ ಮೂಲ ಪರಿಕಲ್ಪನೆ",
+      "paragraphs": [
+        "Artificial Intelligence ಎಂದರೆ ಮಾನವ ಬುದ್ಧಿ ಕಾರ್ಯಗಳನ್ನು ಕಂಪ್ಯೂಟರ್‌ಗಳು ಅನುಕರಿಸುವ ತಂತ್ರಜ್ಞಾನ.",
+        "AI ವಿವಿಧ ಕ್ಷೇತ್ರಗಳಲ್ಲಿ ಸಮಸ್ಯೆ ಪರಿಹಾರ, ನಿರ್ಧಾರ ತೆಗೆದುಕೊಳ್ಳುವಿಕೆ ಮತ್ತು ಸ್ವಯಂಚಾಲಿತ ಕಾರ್ಯಗಳಿಗೆ ಬಳಸಲಾಗುತ್ತದೆ."
+      ],
+      "example": {
+        "title": "AI ಉದಾಹರಣೆ",
+        "content": "ಸ್ಮಾರ್ಟ್‌ಫೋನ್‌ನಲ್ಲಿ ಧ್ವನಿ ಸಹಾಯಕ (Siri, Google Assistant) AI ಬಳಸಿಕೊಂಡು ಬಳಕೆದಾರರ ಮಾತನ್ನು ಅರ್ಥಮಾಡಿಕೊಳ್ಳುತ್ತದೆ ಮತ್ತು ಉತ್ತರ ನೀಡುತ್ತದೆ."
+      }
+    },
+    {
+      "heading": "Machine Learning (ML) ಮತ್ತು ಅದರ ಕಾರ್ಯ",
+      "subheading": "ಡೇಟಾ ಮೂಲಕ ಕಲಿಯುವ ತಂತ್ರ",
+      "paragraphs": [
+        "Machine Learning ಎಂದರೆ ಕಂಪ್ಯೂಟರ್‌ಗಳು ಡೇಟಾದಿಂದ ಮಾದರಿಗಳನ್ನು ಕಲಿತು ನಿರ್ಧಾರ ತೆಗೆದುಕೊಳ್ಳುವ ಪ್ರಕ್ರಿಯೆ.",
+        "ML ಅಲ್ಗಾರಿತಮ್‌ಗಳು ತರಬೇತಿ ಡೇಟಾ ಮೂಲಕ ಸ್ವಯಂ ಸುಧಾರಣೆ ಮಾಡುತ್ತವೆ."
+      ],
+      "example": {
+        "title": "ML ಉದಾಹರಣೆ",
+        "content": "ಇಮೇಲ್ ಸ್ಪ್ಯಾಮ್ ಫಿಲ್ಟರ್‌ಗಳು ಹಿಂದಿನ ಇಮೇಲ್‌ಗಳ ಉದಾಹರಣೆಯಿಂದ ಕಲಿತು ಹೊಸ ಸ್ಪ್ಯಾಮ್ ಸಂದೇಶಗಳನ್ನು ಗುರುತಿಸುತ್ತವೆ."
+      }
+    },
+    {
+      "heading": "Deep Learning (DL) ಮತ್ತು ನ್ಯೂರಲ್ ನೆಟ್‌ವರ್ಕ್‌ಗಳು",
+      "subheading": "ಬಹು ಪದರಗಳ ಕಲಿಕೆ",
+      "paragraphs": [
+        "Deep Learning ಎಂದರೆ ನ್ಯೂರಲ್ ನೆಟ್‌ವರ್ಕ್‌ಗಳ ಬಹು ಪದರಗಳನ್ನು ಬಳಸಿಕೊಂಡು ಸಂಕೀರ್ಣ ಮಾದರಿಗಳನ್ನು ಕಲಿಯುವ ವಿಧಾನ.",
+        "DL ಚಿತ್ರ, ಧ್ವನಿ ಮತ್ತು ಪಠ್ಯ ಗುರುತಿಸುವಲ್ಲಿ ವಿಶೇಷವಾಗಿ ಶಕ್ತಿಯುತವಾಗಿದೆ."
+      ],
+      "example": {
+        "title": "DL ಉದಾಹರಣೆ",
+        "content": "ಫೋಟೋದಲ್ಲಿ ಮುಖವನ್ನು ಗುರುತಿಸುವ ವ್ಯವಸ್ಥೆ ಹಲವು ಲೇಯರ್‌ಗಳ CNN (Convolutional Neural Network) ಬಳಸಿ ಚಿತ್ರವನ್ನು ವಿಶ್ಲೇಷಿಸಿ ವ್ಯಕ್ತಿಯನ್ನು ಗುರುತಿಸುತ್ತದೆ."
+      }
+    },
+    {
+      "heading": "Generative AI ಮತ್ತು ಅದರ ವಿಶೇಷತೆ",
+      "subheading": "ಹೊಸ ವಿಷಯವನ್ನು ರಚಿಸುವ AI",
+      "paragraphs": [
+        "Generative AI ಎಂದರೆ ಹೊಸ ಪಠ್ಯ, ಚಿತ್ರ, ಧ್ವನಿ ಮುಂತಾದ ವಿಷಯಗಳನ್ನು ಸ್ವತಃ ರಚಿಸುವ ಮಾದರಿ.",
+        "ಇದು ಹಿಂದಿನ ಡೇಟಾದಿಂದ ಕಲಿತು ಸೃಜನಶೀಲ ಔಟ್‌ಪುಟ್‌ಗಳನ್ನು ಉತ್ಪಾದಿಸುತ್ತದೆ."
+      ],
+      "example": {
+        "title": "Generative AI ಉದಾಹರಣೆ",
+        "content": "ChatGPT ಪಠ್ಯವನ್ನು ರಚಿಸುವುದು, DALL·E ಚಿತ್ರವನ್ನು ಸೃಷ್ಟಿಸುವುದು Generative AI ಮಾದರಿಗಳ ಉದಾಹರಣೆಗಳಾಗಿವೆ."
+      }
+    },
+    {
+      "heading": "AI, ML, DL ಮತ್ತು Generative AI ನಡುವಿನ ಸಂಬಂಧ",
+      "subheading": "ಪದರಗಳಂತೆ ಹಂತ ಹಂತವಾಗಿ",
+      "paragraphs": [
+        "AI ದೊಡ್ಡ ಕುಟುಂಬ, ಅದರೊಳಗೆ Machine Learning ಒಂದು ಉಪವರ್ಗ, ಅದರೊಳಗೆ Deep Learning ಇನ್ನೊಂದು ವಿಶೇಷ ಉಪವರ್ಗ.",
+        "Generative AI ಸಾಮಾನ್ಯವಾಗಿ Deep Learning ಅಥವಾ Machine Learning ತಂತ್ರಗಳ ಮೇಲೆ ನಿರ್ಮಿತವಾಗಿದ್ದು, AI ಕುಟುಂಬದ ಒಳಗಿನ ವಿಶೇಷ ಅನ್ವಯವಾಗಿದೆ."
+      ],
+      "example": {
+        "title": "ಸಂಬಂಧದ ಉದಾಹರಣೆ",
+        "content": "AI → Machine Learning → Deep Learning → Generative AI ಎಂಬ ಹಂತದಂತೆ, ಪ್ರತಿ ಹಂತವು ಹಿಂದಿನದನ್ನು ಒಳಗೊಂಡು ಹೆಚ್ಚು ವಿಶೇಷ ಕಾರ್ಯಗಳನ್ನು ನಿರ್ವಹಿಸುತ್ತದೆ."
+      }
+    }
+  ],
+  "practice": {
+    "title": "ಸಣ್ಣ ಅಭ್ಯಾಸ",
+    "instruction": "ನಿಮ್ಮ ದಿನನಿತ್ಯದ ಸಾಧನಗಳಲ್ಲಿ AI, ML, DL, Generative AI ಉದಾಹರಣೆಗಳನ್ನು ಗುರುತಿಸಿ, ಅವುಗಳ ವ್ಯತ್ಯಾಸವನ್ನು ಒಂದು ಟೇಬಲ್‌ನಲ್ಲಿ ಬರೆಯಿರಿ."
+  },
+  "keyTakeaways": [
+    "AI ಎಂದರೆ ಮಾನವ ಬುದ್ಧಿ ಕಾರ್ಯಗಳನ್ನು ಅನುಕರಿಸುವ ಸಮಗ್ರ ತಂತ್ರಜ್ಞಾನ.",
+    "Machine Learning ಡೇಟಾ ಮೂಲಕ ಕಲಿಯುವ ಪ್ರಕ್ರಿಯೆ, Deep Learning ಅದರ ವಿಶೇಷ ನ್ಯೂರಲ್ ನೆಟ್‌ವರ್ಕ್‌ಗಳ ಉಪವರ್ಗ.",
+    "Generative AI ಕಲಿತ ಮಾದರಿಗಳಿಂದ ಹೊಸ ವಿಷಯವನ್ನು ರಚಿಸುವ ವಿಶೇಷ AI ಪ್ರಕಾರ, ಇದು AI ಕುಟುಂಬದ ಒಳಗಿನ ಒಂದು ಅನ್ವಯವಾಗಿದೆ."
+  ],
+  "mcqs": [
+    {
+      "question": "Artificial Intelligence (AI) ಎಂದರೇನು?",
+      "options": [
+        "ಮಾನವ ಬುದ್ಧಿ ಕಾರ್ಯಗಳನ್ನು ಕಂಪ್ಯೂಟರ್‌ಗಳು ಅನುಕರಿಸುವ ಸಮಗ್ರ ತಂತ್ರಜ್ಞಾನ.",
+        "ಕಂಪ್ಯೂಟರ್‌ಗಳು ಕೇವಲ ಗಣಿತ ಕಾರ್ಯಗಳನ್ನು ಮಾಡುವುದು.",
+        "ಮನುಷ್ಯರ ಭಾವನೆಗಳನ್ನು ನಕಲಿಸುವ ಕಲೆ.",
+        "ಡೇಟಾ ಸಂಗ್ರಹಿಸುವ ಪ್ರಕ್ರಿಯೆ."
+      ],
+      "answer": 0,
+      "explanation": "AI ಎಂದರೆ ಮಾನವ ಬುದ್ಧಿ ಕಾರ್ಯಗಳನ್ನು (ಆಲೋಚನೆ, ನಿರ್ಧಾರ, ಸಂವಹನ) ಕಂಪ್ಯೂಟರ್‌ಗಳು ಅನುಕರಿಸುವ ಸಮಗ್ರ ತಂತ್ರಜ್ಞಾನ."
+    },
+    {
+      "question": "ಕೆಳಗಿನವುಗಳಲ್ಲಿ ಯಾವುದು Machine Learning ನ ಉದಾಹರಣೆಯಾಗಿದೆ?",
+      "options": [
+        "Siri ಧ್ವನಿ ಸಹಾಯಕ (AI)",
+        "ಇಮೇಲ್ ಸ್ಪ್ಯಾಮ್ ಫಿಲ್ಟರ್ (ML)",
+        "ಮುಖ ಗುರುತಿಸುವ ವ್ಯವಸ್ಥೆ (DL)",
+        "DALL·E ಚಿತ್ರ ರಚನೆ (Generative AI)"
+      ],
+      "answer": 1,
+      "explanation": "ಸ್ಪ್ಯಾಮ್ ಫಿಲ್ಟರ್‌ಗಳು ಹಿಂದಿನ ಇಮೇಲ್‌ಗಳ ಉದಾಹರಣೆಯಿಂದ ಕಲಿತು ಹೊಸ ಸ್ಪ್ಯಾಮ್ ಸಂದೇಶಗಳನ್ನು ಗುರುತಿಸುವುದು Machine Learning ಪ್ರಕ್ರಿಯೆ."
+    },
+    {
+      "question": "Deep Learning ಮುಖ್ಯವಾಗಿ ಯಾವ ರೀತಿಯ ನೆಟ್‌ವರ್ಕ್‌ನ್ನು ಬಳಸುತ್ತದೆ?",
+      "options": [
+        "Decision Tree",
+        "Support Vector Machine",
+        "ಬಹು ಪದರಗಳ ನ್ಯೂರಲ್ ನೆಟ್‌ವರ್ಕ್",
+        "Rule‑based ವ್ಯವಸ್ಥೆ"
+      ],
+      "answer": 2,
+      "explanation": "Deep Learning ಬಹು ಪದರಗಳ (multi‑layer) ನ್ಯೂರಲ್ ನೆಟ್‌ವರ್ಕ್‌ಗಳ ಮೇಲೆ ಆಧಾರಿತವಾಗಿದ್ದು, ಸಂಕೀರ್ಣ ಮಾದರಿಗಳನ್ನು ಕಲಿಯಲು ಬಳಸಲಾಗುತ್ತದೆ."
+    },
+    {
+      "question": "Generative AI ಸಾಮಾನ್ಯವಾಗಿ ಯಾವ ರೀತಿಯ ಔಟ್‌ಪುಟ್‌ಗಳನ್ನು ರಚಿಸುವುದಿಲ್ಲ?",
+      "options": [
+        "ಪಠ್ಯ ಪ್ಯಾರಾಗ್ರಾಫ್",
+        "ಚಿತ್ರ",
+        "ಆಡಿಯೋ ಧ್ವನಿ",
+        "ಡೇಟಾಬೇಸ್ ಕ್ವೆರಿ ಆಪ್ಟಿಮೈಸೇಶನ್"
+      ],
+      "answer": 3,
+      "explanation": "Generative AI ಪಠ್ಯ, ಚಿತ್ರ, ಧ್ವನಿ ಮುಂತಾದ ವಿಷಯಗಳನ್ನು ರಚಿಸುತ್ತದೆ, ಆದರೆ ಡೇಟಾಬೇಸ್ ಕ್ವೆರಿ ಆಪ್ಟಿಮೈಸೇಶನ್ ಅನ್ನು ರಚಿಸುವುದಿಲ್ಲ."
+    },
+    {
+      "question": "AI, ML, DL ಮತ್ತು Generative AI ನಡುವಿನ ಸಂಬಂಧವನ್ನು ಸರಿಯಾಗಿ ವರ್ಣಿಸುವ ಕ್ರಮ ಯಾವುದು?",
+      "options": [
+        "AI → Machine Learning → Deep Learning → Generative AI",
+        "AI → Generative AI → Machine Learning → Deep Learning",
+        "AI → Deep Learning → Machine Learning → Generative AI",
+        "AI → Machine Learning → Generative AI → Deep Learning"
+      ],
+      "answer": 0,
+      "explanation": "AI ದೊಡ್ಡ ಕುಟುಂಬ; ಅದರ ಒಳಗೆ Machine Learning, ಅದರ ಒಳಗೆ Deep Learning, ಮತ್ತು Generative AI ಸಾಮಾನ್ಯವಾಗಿ Deep Learning ಅಥವಾ Machine Learning ತಂತ್ರಗಳ ಮೇಲೆ ನಿರ್ಮಿತವಾಗಿರುವುದರಿಂದ ಸರಿಯಾದ ಕ್ರಮ AI → ML → DL → Generative AI."
+    }
+  ],
+  "aiUpdate": {
+    "enabled": false,
+    "title": "AI ಅಪ್‌ಡೇಟ್",
+    "items": []
+  }
+}
